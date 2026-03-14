@@ -1,0 +1,2 @@
+fn({type error}, State<Arc<std::sync::Mutex<Vec<User>>>>) -> impl Future<Output = Json<std::option::Option<User>>> {get_user}
+fn({type error}, State<Arc<std::sync::Mutex<Vec<User>>>>) -> impl Future<Output = Json<std::option::Option<User>>> {get_user}: Handler<_, _>
