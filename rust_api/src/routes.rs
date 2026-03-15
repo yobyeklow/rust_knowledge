@@ -1,16 +1,20 @@
 use axum::{
     Router,
-    routing::{get,post}
+    routing::{get,post},
+    middleware
 };
-
-use crate::{handlers, Db};
+use tower_http::trace::TraceLayer;
+use crate::{handlers, Db,auth};
 
 pub fn create_routes(db: Db) -> Router {
-    Router::new()
-        .route("/", get(handlers::root))
-        .route("/users", get(handlers::get_users).post(handlers::create_user))
-        .route("/users/{id}", get(handlers::get_user).delete(handlers::delete_user))
-        .route("/signup", post(handlers::signup))
-        .route("/login", post(handlers::login))
-        .with_state(db)
+    let public_routes = Router::new()
+            .route("/", get(handlers::root))
+            .route("/login", post(handlers::login))
+            .route("/signup", post(handlers::signup))
+            .route("/refresh", post(handlers::refresh));
+    let protected_routes = Router::new()
+            .route("/users", get(handlers::get_users))
+            .route("/users/{id}", get(handlers::get_user).delete(handlers::delete_user))
+            .layer(middleware::from_fn(auth::auth_middleware));
+    public_routes.merge(protected_routes).with_state(db).layer(TraceLayer::new_for_http())
 }

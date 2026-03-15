@@ -1,20 +1,21 @@
 use serde::{Serialize, Deserialize};
 use sqlx::FromRow;
-#[derive(Serialize, Deserialize, Clone,FromRow)]
+#[derive(Serialize, Clone,FromRow)]
 pub struct User {
     pub name: String,
     pub id: i32,
     pub email:String
 }
+
 #[derive(Deserialize)]
-pub struct CreateUser {
-    pub name: String,
+pub struct RefreshRequest {
+    pub refresh_token: String,
 }
-#[derive(Serialize,Deserialize)]
-pub struct RefreshToken{
-    pub id:i32,
-    pub user_id:i32,
-    pub token: String,
+
+#[derive(Serialize)]
+pub struct RefreshResponse {
+    pub access_token: String,
+    pub token_type: String,
 }
 #[derive(Serialize,Deserialize)]
 pub struct SignupRequest{
@@ -29,5 +30,7 @@ pub struct LoginRequest{
 }
 #[derive(Serialize)]
 pub struct AuthResponse{
-    pub access_token:String
+    pub access_token:String,
+    pub refresh_token: String,
+    pub token_type: String,
 }
